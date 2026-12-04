@@ -46,11 +46,16 @@ export function usePreview() {
     setState({ status: "loading", filename: request.filename });
 
     const timer = window.setTimeout(() => next.abort(), CONVERT_TIMEOUT_MS);
+    let sourceBlob: Blob | undefined;
+    let filename = request.filename;
     try {
       const resolved = await resolveSource(request);
       if (id !== runId.current) return;
-      const filename = resolved.filename || request.filename;
-      setState({ status: "loading", filename });
+      sourceBlob = resolved.blob;
+      filename = resolved.filename || request.filename;
+      // Expose the source blob before conversion finishes so the viewer can
+      // offer a download button while a large file is still rendering.
+      setState({ status: "loading", filename, blob: sourceBlob });
       const result = await convertBlob(resolved.blob, filename, next.signal);
       if (id !== runId.current) return;
       setState({
@@ -64,9 +69,10 @@ export function usePreview() {
       if ((error as Error)?.name === "AbortError") {
         setState({
           status: "error",
-          filename: request.filename,
+          filename,
           error: t("timeout"),
           errorCode: "aborted",
+          blob: sourceBlob,
         });
         return;
       }
@@ -77,9 +83,10 @@ export function usePreview() {
           : (error as Error)?.message || t("previewFailed");
       setState({
         status: "error",
-        filename: request.filename,
+        filename,
         error: message,
         errorCode: apiError?.code,
+        blob: sourceBlob,
       });
     } finally {
       window.clearTimeout(timer);

@@ -4,19 +4,23 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 给 [QwenPaw](https://github.com/modelscope/QwenPaw) 增加 Word / PowerPoint / Excel
-文档预览能力。QwenPaw 原生只能预览纯文本、图片、PDF 和 CSV；安装本插件后，聊天里
-生成的 `.docx` / `.pptx` / `.xlsx` 附件、工作区里的办公文档以及本地拖入的文件都可
-以直接在浏览器中查看，无需下载再用 Office 打开。
+文档预览能力，**让办公文档像图片和 PDF 一样直接在聊天里打开**。QwenPaw 原生只能
+预览纯文本、图片、PDF 和 CSV；安装本插件后，在对话中点击 AI 生成的
+`.docx` / `.pptx` / `.xlsx` 附件，右侧立即滑出预览侧栏——边聊边看，无需下载再用
+Office 打开，也不用离开当前会话。
 
+- **聊天内即点即看**：点击办公文档链接打开右侧滑入侧栏，与 QwenPaw 内置文件预览
+  体验一致：不遮挡对话、可拖拽左边缘调整宽度、双击恢复默认宽度；文本 / 图片 /
+  PDF 等其他类型仍交给内置预览，行为无缝衔接。
+- **大文件先下载、后渲染**：文件就绪即在预览头部显示下载按钮，渲染慢或渲染失败
+  时也能直接下载原文件。
 - 后端把办公文档转换成**自包含 HTML**（内联 CSS + data-URI 图片），前端用
   `<iframe sandbox="">` 展示，不加载任何外部资源，也不执行文档里的脚本。
 - 支持现代 OOXML 格式（原生解析）和旧版二进制格式（检测到本机 LibreOffice 时自动
   转换后解析）。
-- 聊天中点击办公文档会打开**右侧滑入侧栏**，与 QwenPaw 内置文件预览一致：不遮挡
-  对话、可拖拽左边缘调整宽度、双击恢复默认宽度；其他文件类型仍交给内置预览。
-- 同时提供独立预览页面、拖拽上传和工作区文件浏览。
-- 跟随 Console 亮/暗主题：侧栏、页面和 iframe 内的文档会同步切换，切换主题时
-  自动重新渲染当前预览。
+- 跟随 Console 亮/暗主题：聊天侧栏和 iframe 内的文档同步切换，切换主题时自动
+  重新渲染当前预览。
+- 另附一个独立预览页（拖拽上传 / 工作区浏览），供聊天之外的场景备用。
 
 <p align="center">
   <img src="docs/preview-docx.png" alt="Word 预览" width="32%">
@@ -50,13 +54,13 @@
 安装时**不需要 pip、npm 或任何网络访问**：
 
 ```bash
-qwenpaw plugin install ./qwenpaw-office-preview-offline-1.1.2.zip
+qwenpaw plugin install ./qwenpaw-office-preview-offline-1.1.3.zip
 ```
 
 解压后也可以直接安装目录：
 
 ```bash
-unzip qwenpaw-office-preview-offline-1.1.2.zip
+unzip qwenpaw-office-preview-offline-1.1.3.zip
 qwenpaw plugin install ./qwenpaw-office-preview
 ```
 
@@ -103,8 +107,9 @@ pip install -r requirements.txt
 curl -X POST http://127.0.0.1:8000/api/plugins/qwenpaw-office-preview/repair-dependencies
 ```
 
-安装完成后侧边栏 **设置 → 插件 → Office 预览** 会出现入口，也可以直接访问
-`/plugin/qwenpaw-office-preview`。插件页面顶部会显示各转换器的可用状态。
+安装完成后即可在**聊天中直接点击办公文档**使用预览，无需任何额外配置。
+如需检查各转换器的可用状态，可访问插件页面（侧边栏 **设置 → 插件 → Office 预览**，
+或 `/plugin/qwenpaw-office-preview`）。
 
 ### 旧版 `.doc` / `.ppt` / `.xls`
 
@@ -127,28 +132,29 @@ brew install --cask libreoffice
 
 ## 使用
 
-### 1. 聊天中的文件
+### 1. 聊天中的文件（主要用法）
 
-在对话里点击由 `read_file` / `write_file` / 发送文件等工具产生的办公文档链接时，
-插件拦截 `qwenpaw:open-file-preview` 事件，并从右侧滑入与内置预览同款的侧栏：
+这是插件的核心场景：**安装后无需任何操作**，在对话里点击由 `read_file` /
+`write_file` / 发送文件等工具产生的办公文档链接，插件会拦截
+`qwenpaw:open-file-preview` 事件，从右侧滑入与内置预览同款的侧栏：
 
+- 不遮挡对话，可以一边看文档一边继续聊天；
 - 左边缘可拖拽调整宽度（宽度会记住，双击复位）；
+- 预览头部提供**下载原文件**按钮——文件就绪即可下载，不必等渲染完成；
 - `Esc`、关闭按钮或点击侧栏外部即可关闭；
-- 文本 / 图片 / PDF / CSV 等宿主已支持的类型仍由内置预览处理。
+- 文本 / 图片 / PDF / CSV 等宿主已支持的类型仍由内置预览处理，体验一致。
 
-### 2. 独立预览页
+### 2. 独立预览页（辅助入口）
 
-页面内点击工作区文档会直接展开预览；聊天场景使用右侧侧栏，二者共用同一个
-`OfficeViewer` 组件。
+聊天之外偶尔需要预览本地文件或浏览工作区时，可访问
+`/plugin/qwenpaw-office-preview`。它与聊天侧栏共用同一个 `OfficeViewer` 组件：
+支持拖拽 / 选择本地文件（字节经认证接口上传转换，不落盘）、在“项目目录 / 工作区
+目录”之间切换浏览，也支持 URL 直达：
 
-- **拖拽 / 选择本地文件**：文件字节经认证接口上传给插件后端转换，不落盘。
-- **工作区文件**：在“项目目录 / 工作区目录”之间切换，浏览目录并点击办公文档。
-- **URL 直达**：
-
-  ```
-  /plugin/qwenpaw-office-preview?path=docs/报告.docx&root=project
-  /plugin/qwenpaw-office-preview?artifact=/api/files/preview/home/u/a.pptx&name=a.pptx
-  ```
+```
+/plugin/qwenpaw-office-preview?path=docs/报告.docx&root=project
+/plugin/qwenpaw-office-preview?artifact=/api/files/preview/home/u/a.pptx&name=a.pptx
+```
 
 ### 3. 其他插件或脚本调用
 
@@ -291,9 +297,11 @@ A QwenPaw plugin that previews Word, PowerPoint and Excel documents
 (`doc/docx/ppt/pptx/xls/xlsx`, plus csv/tsv). The backend converts documents to
 self-contained HTML (inline CSS and data-URI images) and the frontend renders it
 in a sandboxed iframe. Legacy binary formats are converted through LibreOffice
-when available. Chat file links open a right-side drawer that mirrors the
-built-in file preview (resizable width, click-outside/Esc to close), and a
-dedicated preview page supports drag & drop plus workspace browsing.
+when available. The primary experience is in-chat: clicking an office file
+link opens a right-side drawer that mirrors the built-in file preview
+(resizable width, click-outside/Esc to close, download available before
+rendering finishes). A secondary standalone page offers drag & drop and
+workspace browsing.
 
 For offline machines, download the `qwenpaw-office-preview-offline-*.zip`
 artifact/release and run `qwenpaw plugin install <zip>`; it vendors the

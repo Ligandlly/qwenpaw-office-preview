@@ -11,7 +11,7 @@ const {
   CloseOutlined,
   DownloadOutlined,
   ExportOutlined,
-  FileWarningOutlined,
+  FileExclamationOutlined,
   ReloadOutlined,
 } = antdIcons;
 
@@ -79,27 +79,25 @@ export function OfficeViewer({
         ) : null}
       </div>
       <Space size={6} wrap>
+        {state.blob && (
+          <Tooltip title={t("download")}>
+            <Button
+              size="small"
+              aria-label={t("download")}
+              icon={<DownloadOutlined />}
+              onClick={() => triggerDownload(state.blob as Blob, filename)}
+            />
+          </Tooltip>
+        )}
         {status === "ready" && result && (
-          <>
-            {state.blob && (
-              <Tooltip title={t("download")}>
-                <Button
-                  size="small"
-                  aria-label={t("download")}
-                  icon={<DownloadOutlined />}
-                  onClick={() => triggerDownload(state.blob as Blob, filename)}
-                />
-              </Tooltip>
-            )}
-            <Tooltip title={t("openWindow")}>
-              <Button
-                size="small"
-                aria-label={t("openWindow")}
-                icon={<ExportOutlined />}
-                onClick={() => openInNewWindow(result.html)}
-              />
-            </Tooltip>
-          </>
+          <Tooltip title={t("openWindow")}>
+            <Button
+              size="small"
+              aria-label={t("openWindow")}
+              icon={<ExportOutlined />}
+              onClick={() => openInNewWindow(result.html)}
+            />
+          </Tooltip>
         )}
         {onRetry && status !== "loading" && (
           <Tooltip title={t("retry")}>
@@ -141,7 +139,7 @@ export function OfficeViewer({
         <Alert
           type="error"
           showIcon
-          icon={<FileWarningOutlined />}
+          icon={<FileExclamationOutlined />}
           message={t("previewFailed")}
           description={
             <div>
