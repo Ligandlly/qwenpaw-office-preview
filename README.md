@@ -23,9 +23,17 @@ Office 打开，也不用离开当前会话。
 - 另附一个独立预览页（拖拽上传 / 工作区浏览），供聊天之外的场景备用。
 
 <p align="center">
-  <img src="docs/preview-docx.png" alt="Word 预览" width="32%">
-  <img src="docs/preview-pptx.png" alt="PowerPoint 预览（深色模式）" width="32%">
-  <img src="docs/preview-xlsx.png" alt="Excel 预览" width="32%">
+  <img src="docs/preview-chat.png" alt="聊天中点击附件，右侧滑出预览侧栏" width="100%">
+  <br>
+  <sub>在聊天中点击 Office 附件，右侧立即滑出预览侧栏——边聊边看，头部随时可下载原文件</sub>
+</p>
+
+<p align="center">
+  <img src="docs/preview-pptx.png" alt="PowerPoint 聊天侧栏预览（深色模式）" width="32%">
+  <img src="docs/preview-docx.png" alt="Word 独立预览页" width="32%">
+  <img src="docs/preview-xlsx.png" alt="Excel 独立预览页" width="32%">
+  <br>
+  <sub>深色模式聊天侧栏（PowerPoint）与独立预览页（Word / Excel）</sub>
 </p>
 
 ## 支持的格式
